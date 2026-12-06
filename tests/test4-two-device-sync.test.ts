@@ -289,8 +289,22 @@ async function runTests() {
   iphoneWs.messages.length = 0;
   oneplusWs.messages.length = 0;
 
-  // iPhone 13 rolls dice with an actionId, and we also test duplicate actionId rejection
+  // iPhone 13 rolls dice with an actionId. A different seat must not be able
+  // to pre-claim that ID and suppress the legitimate host action.
   const rollActionId = `act-roll-${Date.now()}`;
+  const spoofedActionRes = await fetch(`${BASE_URL}/api/game/rooms/${roomCode}/roll`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      sessionId: oneplusSessionId,
+      actionId: rollActionId,
+    }),
+  });
+  assert(
+    spoofedActionRes.status === 403,
+    'Out-of-turn player must not be able to pre-claim another player action ID'
+  );
+
   const rollRes1 = await fetch(`${BASE_URL}/api/game/rooms/${roomCode}/roll`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
