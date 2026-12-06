@@ -1,13 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.ludomaster.controller"
-    android:versionCode="6"
-    android:versionName="1.6.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Android 8.0 (API 26) through Android 14/15+ (API 34+) -->
-    <uses-sdk
-        android:minSdkVersion="26"
-        android:targetSdkVersion="34" />
 
     <!-- Strictly Scoped Permissions (Zero Unnecessary Device Permissions) -->
     <uses-permission android:name="android.permission.INTERNET" />
