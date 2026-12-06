@@ -6,3 +6,11 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local secrets and runtime data
+cookies.txt
+*.keystore
+*.jks
+*.p12
+*.pfx
+data/*.json
