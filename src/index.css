@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: 'Chakra Petch', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --color-moss: #2BEE34;
+  --color-moss-dim: #1c9e22;
+  --color-silver-950: #0d0d0f;
+  --color-silver-900: #141414;
+  --color-silver-850: #1a1a1f;
+  --color-silver-800: #222228;
+  --color-silver-700: #2d2d36;
+  --color-silver-600: #42424e;
+  --color-silver-400: #888899;
+  --color-silver-200: #d4d4e0;
+}
+
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100dvh;
+    background-color: #141414;
+    color: #e5e5ec;
+    font-family: var(--font-body);
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-touch-callout: none;
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* Glowing Neon & Metallic Utilities */
+.neon-glow-moss {
+  box-shadow: 0 0 16px rgba(43, 238, 52, 0.35), 0 0 32px rgba(43, 238, 52, 0.15), inset 0 0 10px rgba(43, 238, 52, 0.2);
+}
+
+.neon-glow-moss-sm {
+  box-shadow: 0 0 8px rgba(43, 238, 52, 0.4), inset 0 0 6px rgba(43, 238, 52, 0.2);
+}
+
+.neon-text-moss {
+  text-shadow: 0 0 10px rgba(43, 238, 52, 0.6), 0 0 20px rgba(43, 238, 52, 0.3);
+}
+
+.metallic-chassis {
+  background: linear-gradient(145deg, #1f1f25 0%, #151518 50%, #1a1a20 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.metallic-card {
+  background: linear-gradient(180deg, rgba(30, 30, 38, 0.8) 0%, rgba(18, 18, 22, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.cyber-grid-bg {
+  background-image: 
+    linear-gradient(rgba(43, 238, 52, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(43, 238, 52, 0.025) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Custom scrollbar for mobile history */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(20, 20, 24, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(43, 238, 52, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(43, 238, 52, 0.5);
+}

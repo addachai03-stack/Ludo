@@ -1,0 +1,6 @@
+{
+  "name": "LUDO MASTER CONTROLLER",
+  "description": "Mobile-first tactical dice controller and simulator panel with futuristic luminous moss styling for iPhone Safari.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
