@@ -2573,10 +2573,20 @@ async function startServer() {
   // 5. PUBLIC & PRIVATE ONLINE LUDO MULTIPLAYER AUTHORITATIVE ENGINE & REST APIs
   // ============================================================================
 
-  function checkAndRecordGameActionId(roomId: string, actionId?: string): boolean {
-    if (!actionId || typeof actionId !== 'string') return false;
-    const key = `${roomId}:${actionId.trim()}`;
+  function checkAndRecordGameActionId(
+    roomId: string,
+    sessionId: string,
+    actionId?: string,
+    record = false
+  ): boolean {
+    if (!actionId || typeof actionId !== 'string' || !sessionId) return false;
+    const cleanActionId = actionId.trim();
+    if (!cleanActionId) return false;
+    // Scope idempotency keys to the authenticated room seat. One player cannot
+    // pre-claim another player's action ID and suppress their legitimate move.
+    const key = `${roomId}:${sessionId}:${cleanActionId}`;
     if (processedGameActionIds.has(key)) return true;
+    if (!record) return false;
     processedGameActionIds.add(key);
     if (processedGameActionIds.size > 4000) {
       const oldest = processedGameActionIds.values().next().value;
@@ -2813,7 +2823,7 @@ async function startServer() {
     }
 
     // Idempotent duplicate check
-    if (checkAndRecordGameActionId(cleanRoomId, params.actionId)) {
+    if (checkAndRecordGameActionId(cleanRoomId, params.sessionId, params.actionId)) {
       return { ok: true, status: 200, duplicate: true, match };
     }
 
@@ -2831,6 +2841,7 @@ async function startServer() {
       };
     }
 
+    checkAndRecordGameActionId(cleanRoomId, params.sessionId, params.actionId, true);
     const pairingRoom = rooms.get(match.roomId);
     const activeSlot = colorMap[activePlayer.color];
 
@@ -2928,6 +2939,7 @@ async function startServer() {
       };
     }
 
+    checkAndRecordGameActionId(cleanRoomId, params.sessionId, params.actionId, true);
     const res = applyTokenMove(match.gameState, Number(params.tokenId), 'PLAYER');
     if (!res.accepted) {
       return { ok: false, status: 400, error: res.error || 'Invalid token move.' };
