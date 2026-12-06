@@ -16,6 +16,8 @@ const WS_URL = BASE_URL.replace(/^http/, 'ws') + '/ws';
 
 const nativeFetch = globalThis.fetch;
 let defaultPlayerToken = '';
+const TEST_ADMIN_EMAIL = process.env.LUDO_TEST_ADMIN_EMAIL;
+const TEST_ADMIN_PASSWORD = process.env.LUDO_TEST_ADMIN_PASSWORD;
 
 async function fetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
   const urlStr = typeof input === 'string' ? input : input.toString();
@@ -120,13 +122,17 @@ async function runTests() {
   assert(healthRes.ok && healthData.status === 'ok', 'Health check endpoint must return status ok');
   console.log('[PASS] 1. Production Health & Same-Origin API Verified');
 
-  // Obtain authenticated token for baseline gameplay suites 2..15
+  // Obtain authenticated token using CI-provided credentials; never store passwords in source.
+  assert(
+    TEST_ADMIN_EMAIL && TEST_ADMIN_PASSWORD,
+    'Set LUDO_TEST_ADMIN_EMAIL and LUDO_TEST_ADMIN_PASSWORD to run authenticated integration tests'
+  );
   const initialAuthRes = await fetch(`${BASE_URL}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      email: 'jomy@ludomaster.io',
-      password: 'JomyRoot#2026',
+      email: TEST_ADMIN_EMAIL,
+      password: TEST_ADMIN_PASSWORD,
     }),
   });
   const initialAuthData = await initialAuthRes.json();
