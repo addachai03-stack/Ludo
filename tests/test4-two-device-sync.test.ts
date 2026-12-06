@@ -383,7 +383,7 @@ async function runTests() {
   const loginRes = await fetch(`${BASE_URL}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'jomy@ludomaster.io', password: 'JomyRoot#2026' }),
+    body: JSON.stringify({ email: TEST_ADMIN_EMAIL, password: TEST_ADMIN_PASSWORD }),
   });
   const { token: adminToken } = await loginRes.json();
 
@@ -550,7 +550,7 @@ async function runTests() {
       },
       body: JSON.stringify({
         newPassword: 'Customer1#2026',
-        confirmRootPassword: 'JomyRoot#2026',
+        confirmRootPassword: TEST_ADMIN_PASSWORD,
       }),
     });
     const retryLogin = await fetch(`${BASE_URL}/api/auth/login`, {
@@ -961,7 +961,7 @@ async function runTests() {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${adminToken}`,
     },
-    body: JSON.stringify({ confirmPassword: 'JomyRoot#2026' }),
+    body: JSON.stringify({ confirmPassword: TEST_ADMIN_PASSWORD }),
   });
   assert(
     superDeleteRootAttempt.status === 403,
@@ -975,7 +975,7 @@ async function runTests() {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${adminToken}`,
     },
-    body: JSON.stringify({ confirmPassword: 'JomyRoot#2026' }),
+    body: JSON.stringify({ confirmPassword: TEST_ADMIN_PASSWORD }),
   });
   console.log('[PASS] 13. Permanent Root Owner (JOMY_SUPER_ADMIN) Protection Verified');
 
@@ -1727,7 +1727,7 @@ async function runTests() {
       searchQuery: testUserUsername,
       mode: 'ARCHIVE',
       confirmationText: 'CONFIRM CLEANUP',
-      adminPassword: 'JomyRoot#2026',
+      adminPassword: TEST_ADMIN_PASSWORD,
     }),
   });
   const archiveCleanupData = await archiveCleanupRes.json();
@@ -1765,7 +1765,7 @@ async function runTests() {
       searchQuery: testUserUsername,
       mode: 'DELETE',
       confirmationText: 'CONFIRM CLEANUP',
-      adminPassword: 'JomyRoot#2026',
+      adminPassword: TEST_ADMIN_PASSWORD,
     }),
   });
   const deleteTestUserData = await deleteTestUserRes.json();
@@ -2155,7 +2155,7 @@ async function runTests() {
         searchQuery: tempQuery,
         mode: 'DELETE',
         confirmationText: 'CONFIRM CLEANUP',
-        adminPassword: 'JomyRoot#2026',
+        adminPassword: TEST_ADMIN_PASSWORD,
       }),
     });
   }
@@ -2182,7 +2182,7 @@ async function runTests() {
         searchQuery: p2Email,
         mode: 'DELETE',
         confirmationText: 'CONFIRM CLEANUP',
-        adminPassword: 'JomyRoot#2026',
+        adminPassword: TEST_ADMIN_PASSWORD,
       }),
     });
   }
@@ -2208,7 +2208,7 @@ async function runTests() {
         searchQuery: p1Email,
         mode: 'DELETE',
         confirmationText: 'CONFIRM CLEANUP',
-        adminPassword: 'JomyRoot#2026',
+        adminPassword: TEST_ADMIN_PASSWORD,
       }),
     });
   }
@@ -2244,8 +2244,8 @@ async function runTests() {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      identifier: 'jomy@ludomaster.io',
-      password: 'JomyRoot#2026',
+      identifier: TEST_ADMIN_EMAIL,
+      password: TEST_ADMIN_PASSWORD,
     }),
   });
   const personalRootLoginData = await personalRootLoginRes.json();
@@ -2281,7 +2281,7 @@ async function runTests() {
   const sharedRootRes = await fetch(`${BASE_URL}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'jomy@ludomaster.io', password: 'JomyRoot#2026' }),
+    body: JSON.stringify({ email: TEST_ADMIN_EMAIL, password: TEST_ADMIN_PASSWORD }),
   });
   const sharedRootData = await sharedRootRes.json();
   assert(
@@ -2500,7 +2500,7 @@ async function runTests() {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${isolatedRootToken}`,
     },
-    body: JSON.stringify({ confirmPassword: 'JomyRoot#2026' }),
+    body: JSON.stringify({ confirmPassword: TEST_ADMIN_PASSWORD }),
   });
   await fetch(`${BASE_URL}/api/admin/users/${staffUserId}`, {
     method: 'DELETE',
@@ -2508,7 +2508,7 @@ async function runTests() {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${isolatedRootToken}`,
     },
-    body: JSON.stringify({ confirmPassword: 'JomyRoot#2026' }),
+    body: JSON.stringify({ confirmPassword: TEST_ADMIN_PASSWORD }),
   });
 
   console.log(
