@@ -424,8 +424,7 @@ const ALL_COLORS: PlayerColor[] = ['RED', 'GREEN', 'YELLOW', 'BLUE'];
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'ludo_platform_db.json');
 const SESSION_SECRET =
-  process.env.PLATFORM_SESSION_SECRET ||
-  crypto.createHash('sha256').update('jomy-ludo-master-root-secret-key').digest('hex');
+  process.env.PLATFORM_SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
 
 export function createDefaultPlayerPermissions(): PerPlayerPermissions {
   return {
@@ -676,6 +675,27 @@ export class PlatformStore {
           if (!Array.isArray(parsed.backups)) {
             parsed.backups = [];
           }
+          // Remove the publicly documented bootstrap password from any legacy database.
+          const rootUser = parsed.users.find((u) => u.id === 'USR-JOMY-ROOT');
+          if (rootUser && !rootUser.personalPasswordCustomized) {
+            const usedKnownBootstrapPassword =
+              verifyPassword('JomyRoot#2026', rootUser.passwordHash, rootUser.salt) ||
+              verifyPassword('JomyMaster#2026', rootUser.passwordHash, rootUser.salt);
+            if (usedKnownBootstrapPassword) {
+              const replacementPassword = process.env.JOMY_ADMIN_PASSWORD;
+              if (!replacementPassword || replacementPassword.length < 12) {
+                throw new Error(
+                  'Set JOMY_ADMIN_PASSWORD to a new value of at least 12 characters to secure the legacy root account.'
+                );
+              }
+              const replacement = hashPassword(replacementPassword);
+              rootUser.passwordHash = replacement.hash;
+              rootUser.salt = replacement.salt;
+              rootUser.personalPasswordCustomized = true;
+              fs.writeFileSync(DB_FILE, JSON.stringify(parsed, null, 2), 'utf8');
+            }
+          }
+
           for (const u of parsed.users) {
             if (typeof u.coinsBalance !== 'number') {
               u.coinsBalance = 0;
@@ -695,7 +715,12 @@ export class PlatformStore {
     }
 
     const now = Date.now();
-    const rootPass = process.env.JOMY_ADMIN_PASSWORD || 'JomyRoot#2026';
+    const rootPass = process.env.JOMY_ADMIN_PASSWORD;
+    if (!rootPass || rootPass.length < 12) {
+      throw new Error(
+        'JOMY_ADMIN_PASSWORD must be configured with at least 12 characters before first startup.'
+      );
+    }
     const rootCreds = hashPassword(rootPass);
 
     const rootAdmin: PlatformUser = {
@@ -1427,11 +1452,7 @@ export class PlatformStore {
       });
       return { error: `Account is currently ${user.status.toLowerCase()} by JOMY Super Admin` };
     }
-    const isRootDefaultPass =
-      user.id === 'USR-JOMY-ROOT' &&
-      !user.personalPasswordCustomized &&
-      (password === 'JomyRoot#2026' || password === 'JomyMaster#2026');
-    if (!verifyPassword(password, user.passwordHash, user.salt) && !isRootDefaultPass) {
+    if (!verifyPassword(password, user.passwordHash, user.salt)) {
       this.recordLoginActivity({
         userId: user.id,
         email: user.email,
@@ -1792,11 +1813,7 @@ export class PlatformStore {
     const target = this.data.users.find((u) => u.id === actor.id);
     if (!target) return { success: false, error: 'User not found' };
 
-    const isRootDefaultPass =
-      target.id === 'USR-JOMY-ROOT' &&
-      !target.personalPasswordCustomized &&
-      (currentPassword === 'JomyRoot#2026' || currentPassword === 'JomyMaster#2026');
-    if (!verifyPassword(currentPassword, target.passwordHash, target.salt) && !isRootDefaultPass) {
+    if (!verifyPassword(currentPassword, target.passwordHash, target.salt)) {
       return { success: false, error: 'Current password is incorrect.' };
     }
 
@@ -1843,13 +1860,9 @@ export class PlatformStore {
     const target = this.data.users.find((u) => u.id === actor.id);
     if (!target) return { success: false, error: 'Admin account not found.' };
 
-    const isRootDefaultPass =
-      target.id === 'USR-JOMY-ROOT' &&
-      !target.personalPasswordCustomized &&
-      (params.currentPassword === 'JomyRoot#2026' || params.currentPassword === 'JomyMaster#2026');
     if (
       !params.currentPassword ||
-      (!verifyPassword(params.currentPassword, target.passwordHash, target.salt) && !isRootDefaultPass)
+      !verifyPassword(params.currentPassword, target.passwordHash, target.salt)
     ) {
       return { success: false, error: 'Current Admin password verification failed.' };
     }
