@@ -2921,7 +2921,7 @@ async function startServer() {
       return { ok: false, status: 404, error: `Room ${cleanRoomId} not found.` };
     }
 
-    if (checkAndRecordGameActionId(cleanRoomId, params.actionId)) {
+    if (checkAndRecordGameActionId(cleanRoomId, params.sessionId, params.actionId)) {
       return { ok: true, status: 200, duplicate: true, match };
     }
 
