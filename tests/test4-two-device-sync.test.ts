@@ -351,9 +351,27 @@ async function runTests() {
     `Match ${roomCode} must be persisted in data/ludo_platform_db.json`
   );
 
-  // Disconnect both sockets and recover state via GET /api/game/state/:roomId?sessionId=...
+  // Disconnect both sockets and reconnect the same OnePlus session over WebSocket.
+  // The server must restore the existing seat, not allocate a second seat or reset the match.
   iphoneWs.ws.close();
   oneplusWs.ws.close();
+
+  const reconnectWs = await connectWsClient('OnePlus-Reconnected');
+  reconnectWs.ws.send(
+    JSON.stringify({
+      type: 'GAME_JOIN_ROOM',
+      roomId: roomCode,
+      sessionId: oneplusSessionId,
+      playerName: 'OnePlus Guest Reconnected',
+    })
+  );
+  const rejoined = await reconnectWs.waitForMessage((m) => m.type === 'GAME_JOINED');
+  assert(
+    rejoined.assignedColor === 'YELLOW' &&
+      (rejoined.gameState as { updatedAt: number }).updatedAt === oneplusState.updatedAt,
+    'Reconnected OnePlus WebSocket must recover the same YELLOW seat and unchanged authoritative state'
+  );
+  reconnectWs.ws.close();
 
   const recoverRes = await fetch(
     `${BASE_URL}/api/game/state/${roomCode}?sessionId=${encodeURIComponent(oneplusSessionId)}`
