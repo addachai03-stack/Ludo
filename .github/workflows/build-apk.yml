@@ -48,3 +48,40 @@ jobs:
           name: LudoMasterCompanion-debug
           path: android-companion/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+  multiplayer-integration:
+    name: Two-device multiplayer and reconnect integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: npm install --no-package-lock --legacy-peer-deps
+      - name: Create isolated test credentials
+        shell: bash
+        run: |
+          echo "JOMY_ADMIN_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          echo "PLATFORM_SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "LUDO_TEST_ADMIN_EMAIL=jomy@ludomaster.io" >> "$GITHUB_ENV"
+          echo "LUDO_TEST_ADMIN_PASSWORD=$(grep '^JOMY_ADMIN_PASSWORD=' "$GITHUB_ENV" | tail -1 | cut -d= -f2-)" >> "$GITHUB_ENV"
+      - name: Start isolated Ludo server
+        run: |
+          npm start > /tmp/ludo-server.log 2>&1 &
+          echo $! > /tmp/ludo-server.pid
+          for attempt in {1..45}; do
+            if curl --silent --fail http://127.0.0.1:3000/api/health > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/ludo-server.log
+          exit 1
+      - name: Run two-device multiplayer tests
+        run: npm test
+      - name: Show server logs on failure
+        if: failure()
+        run: cat /tmp/ludo-server.log
