@@ -675,25 +675,21 @@ export class PlatformStore {
           if (!Array.isArray(parsed.backups)) {
             parsed.backups = [];
           }
-          // Remove the publicly documented bootstrap password from any legacy database.
+          // Require an explicit environment-managed password for any legacy root account
+          // that has not yet completed the first secure credential setup.
           const rootUser = parsed.users.find((u) => u.id === 'USR-JOMY-ROOT');
           if (rootUser && !rootUser.personalPasswordCustomized) {
-            const usedKnownBootstrapPassword =
-              verifyPassword('JomyRoot#2026', rootUser.passwordHash, rootUser.salt) ||
-              verifyPassword('JomyMaster#2026', rootUser.passwordHash, rootUser.salt);
-            if (usedKnownBootstrapPassword) {
-              const replacementPassword = process.env.JOMY_ADMIN_PASSWORD;
-              if (!replacementPassword || replacementPassword.length < 12) {
-                throw new Error(
-                  'Set JOMY_ADMIN_PASSWORD to a new value of at least 12 characters to secure the legacy root account.'
-                );
-              }
-              const replacement = hashPassword(replacementPassword);
-              rootUser.passwordHash = replacement.hash;
-              rootUser.salt = replacement.salt;
-              rootUser.personalPasswordCustomized = true;
-              fs.writeFileSync(DB_FILE, JSON.stringify(parsed, null, 2), 'utf8');
+            const replacementPassword = process.env.JOMY_ADMIN_PASSWORD;
+            if (!replacementPassword || replacementPassword.length < 12) {
+              throw new Error(
+                'Set JOMY_ADMIN_PASSWORD to at least 12 characters to complete secure root-account setup.'
+              );
             }
+            const replacement = hashPassword(replacementPassword);
+            rootUser.passwordHash = replacement.hash;
+            rootUser.salt = replacement.salt;
+            rootUser.personalPasswordCustomized = true;
+            fs.writeFileSync(DB_FILE, JSON.stringify(parsed, null, 2), 'utf8');
           }
 
           for (const u of parsed.users) {
@@ -731,6 +727,7 @@ export class PlatformStore {
       passwordHash: rootCreds.hash,
       salt: rootCreds.salt,
       status: 'ACTIVE',
+      personalPasswordCustomized: true,
       delegatedPermissions: {
         canManageControllers: true,
         canManageCustomers: true,
