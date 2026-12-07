@@ -4070,6 +4070,8 @@ async function startServer() {
       wss.handleUpgrade(request, socket, head, (ws) => {
         wss.emit('connection', ws, request);
       });
+    } else {
+      socket.destroy();
     }
   });
 
@@ -4080,9 +4082,34 @@ async function startServer() {
 
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+        ws: false,
+        watch: null,
+      },
       appType: 'spa',
     });
+
+    // HMR is disabled in AI Studio preview; prevent @vite/client from opening a doomed
+    // WebSocket connection (which causes "WebSocket closed without opened." at @vite/client:225:39).
+    app.get('/@vite/client', async (_req, res, next) => {
+      try {
+        const result = await vite.transformRequest('/@vite/client');
+        if (!result?.code) return next();
+        const patchedCode = result.code.replace(
+          'transport.connect(createHMRHandler(handleMessage));',
+          '/* HMR WebSocket connection disabled in AI Studio preview */'
+        );
+        res
+          .status(200)
+          .set({ 'Content-Type': 'application/javascript; charset=utf-8' })
+          .end(patchedCode);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
 
     // Development SPA fallback for direct client routes (/jomy-admin, /admin, /login, /user, etc.)
